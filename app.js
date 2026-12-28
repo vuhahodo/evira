@@ -102,7 +102,6 @@ function card(s, i) {
 }
 function render() {
   const view = viewFor(filter);
-  const demos = view==='awards';
   const menu = [
     ['all','Home'], ['about','About'], ['awards','R&D'],
     ['papers','Publications'], ['gallery','Gallery'], ['contact','Contact']
@@ -114,10 +113,6 @@ function render() {
   el('entries').classList.remove('grid');
   el('entries').classList.toggle('team',view==='team');
   el('entries').classList.toggle('story',view==='all' || view==='story');
-  el('return').textContent = tr('Về đầu trang', 'Back to top');
-  el('explore').href = demos ? '#papers' : 'rd';
-  el('explore').innerHTML = (demos ? 'Publications' : demoTitle)+' '+arrow;
-  el('close').setAttribute('aria-label',tr('Đóng','Close'));
   renderList();
 }
 function renderList(filterChange = false) {

@@ -137,7 +137,13 @@ dialog.lightbox{width:min(1260px,95vw);max-height:95dvh}
  .exhibit:hover{border-color:var(--orange);background:#1b1b1b}
  .roster li:hover .role{color:#ff9e57}
 }
-footer{justify-content:space-between;margin:45px 0 0;padding:28px 0 40px;border-top:1px solid var(--line);color:#aaa;font-size:.94rem;overflow:clip}
+footer{flex-direction:column;align-items:stretch;margin:45px 0 0;padding-bottom:32px;color:#eee;font:400 clamp(.9rem,1.45vw,1.45rem)/1.35 var(--display)}
+.footer-contact{display:grid;justify-items:center;align-content:center;gap:10px;text-align:center;padding:clamp(48px,8vw,150px) 12px;background:#030303;border:1px solid var(--line);border-bottom:clamp(8px,1vw,18px) solid #292929;border-radius:var(--radius);font-style:normal}
+.footer-contact a{font-size:clamp(1rem,3vw,2.6rem);line-height:1.15;overflow-wrap:anywhere;max-width:100%}
+.footer-contact a:last-child{font-size:clamp(1.34rem,5vw,4.5rem);letter-spacing:-.04em}
+.footer-base{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:clamp(18px,2.5vw,42px)}
+#return{justify-content:center;flex:none;width:clamp(56px,7vw,110px);height:clamp(44px,4vw,60px);border:1px solid var(--line);border-radius:var(--radius)}
+#return:hover{border-color:var(--orange)}
 footer a{min-height:44px;display:flex;align-items:center}
 footer a:hover,.out:hover,.chapters button:hover{color:var(--orange)}
 dialog{background:#121212;color:var(--ink);padding:0;border:1px solid #3b3b3b;border-radius:10px;width:min(920px,94vw);max-width:none;max-height:90dvh;overscroll-behavior:contain;scrollbar-color:#555 #161616}
@@ -404,8 +410,24 @@ video{width:100%;display:block;aspect-ratio:16/9;background:#000;margin-top:20px
   .reverse .paper-stack{--side:-.44}
   #entries .papers.arrived{--rise:32px;animation-duration:.6s}
  }
- footer.arrived>*{--from:-18px;animation:footer-in .5s cubic-bezier(.165,.84,.44,1) backwards}
- footer.arrived a{--from:18px;animation-delay:.05s}
+ footer.arrived .footer-contact a,footer.arrived .footer-base{--from:-36px;animation:footer-in .78s cubic-bezier(.165,.84,.44,1) backwards}
+ footer.arrived .footer-contact a:last-child{--from:36px;animation-delay:.1s}
+ footer.arrived .footer-base{animation-delay:.2s}
+ footer a,nav a{transition:color .25s,border-color .25s}
+ #return svg{transition:translate .3s ease}
+ #return:is(:hover,:focus-visible) svg{translate:0 -4px}
+ nav a:is(:hover,:focus-visible)::after{transform:scaleX(1)}
+ .demo-carousel.arrived .demo-viewport{--rise:28px;animation:rise-in .65s ease-out backwards}
+ #entries>.lab-heading{display:flex;align-items:center;gap:clamp(12px,2vw,36px)}
+ #entries>.lab-heading::after{content:"";height:1px;flex:1;background:var(--orange);transform-origin:left;animation:story-rule .8s .12s cubic-bezier(.2,.7,.2,1) backwards}
+ @keyframes story-rule{from{transform:scaleX(0)}}
+ @media(hover:hover) and (pointer:fine){
+  #entries .entry.news:is(:hover,:focus-within){background:#20150e;border-color:#8f552e}
+  .news:hover .thumb img,.exhibit:hover .preview img{scale:1.035}
+  body:has(.news:hover) > #pointer::before{width:106px;height:106px;background:#171717ee}
+  body:has(.news:hover) > #pointer::after{content:"View story";position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:.83rem}
+ }
+
  #entries :is(:focus-visible,:has(:focus-visible)),#entries :focus-within :is(.thumb,.preview){opacity:1;animation:none}
  dialog[open]{animation:dialog-in .25s ease-out backwards}
  dialog[open]::backdrop{animation:dialog-in .2s ease-out backwards}

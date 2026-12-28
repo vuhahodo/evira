@@ -42,7 +42,11 @@ const motion = (() => {
     nearby?.disconnect();
     list.classList.toggle('filtered',filterChange);
     if (list.classList.contains('story')) {
-      footer.classList.remove('pending');
+      if (window.IntersectionObserver && !reduced.matches) {
+        cards = new IntersectionObserver(reveal);
+        for (const video of list.querySelectorAll('.home-feature')) observe(cards,video);
+        if (!footer.classList.contains('arrived')) observe(cards,footer);
+      } else footer.classList.remove('pending');
       return;
     }
     if (!window.IntersectionObserver) return;

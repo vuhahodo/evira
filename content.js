@@ -41,8 +41,8 @@ const teamMembers = [
   ['Huỳnh Thị Phước', ['Phân tích nghiệp vụ','Business analyst'], vku, 'phuoc', 'phuocht.22git@vku.udn.vn'],
   ['Trương Huỳnh Mỹ Tâm', ['Phân tích nghiệp vụ','Business analyst'], vku, 'tam', 'tamthm.22git@vku.udn.vn'],
   ['Nguyễn Bảo Gia Hân', ['Phân tích nghiệp vụ','Business analyst'], vku, 'Han.jpg', 'hannbg.22im@vku.udn.vn'],
-  ['Hồ Đình Tuấn Kiệt', ['Lập trình viên Fullstack','Fullstack Dev'], vku, 'kiet', 'kietdht.22ite@vku.udn.vn'],
-  ['Lê Thị Ngọc Bích', ['Lập trình viên Fullstack','Fullstack Dev'], vku, 'Bich.png'],
+  ['Hồ Đình Tuấn Kiệt', ['Lập trình viên Fullstack','Fullstack Developer'], vku, 'kiet', 'kietdht.22ite@vku.udn.vn'],
+  ['Lê Thị Ngọc Bích', ['Lập trình viên Fullstack','Fullstack Developer'], vku, 'Bich.png'],
   ['Đỗ Phúc Vũ Hà', ['Phát triển AI','AI developer'], vku, 'Ha.jpg', 'hadpv.23ai@vku.udn.vn'],
   ['Võ Lê Quang Minh', ['Phát triển AI','AI developer'], vku, 'Minh.jpg', 'minhvlq.26itb@vku.udn.vn']
 ];
