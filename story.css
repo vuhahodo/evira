@@ -1,8 +1,4 @@
 /* The chapter rail and the portfolio share the original header and hero. */
-@media(min-width:992px) and (max-width:1150px){
-  #nav{gap:clamp(14px,calc(10vw - 85px),28px)}
-  #nav a{font-size:1rem}
-}
 :lang(vi) .quick-demo[href="#story"],:lang(vi) body:has(.story) h1{font-family:Manrope,Arial,sans-serif}
 main:has(.story) .hero{padding-block:36px;gap:clamp(22px,4vw,66px)}
 main:has(.story) h1{font-size:clamp(3rem,5.1vw,5rem);line-height:1.1}

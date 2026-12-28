@@ -3,17 +3,16 @@ const el = id => document.getElementById(id);
 const viewer = el('viewer');
 const params = new URLSearchParams(location.search);
 let lang = params.get('lang') === 'vi' ? 'vi' : 'en';
+const filtersByView = {awards:awardLabels, papers:paperLabels, gallery:galleryLabels, all:labels};
 function viewFor(key) {
-  if (key==='story') return 'story';
-  if (key==='team') return 'team';
-  if (Object.hasOwn(galleryLabels,key)) return 'gallery';
-  if (Object.hasOwn(labels,key)) return 'all';
+  if (key==='story' || key==='team') return key;
+  return Object.keys(filtersByView).find(view => Object.hasOwn(filtersByView[view],key));
 }
 const initial = location.hash.slice(1).split('/')[0];
 const papers = stories.filter(s => s.type==='papers');
 const awardCount = stories.filter(s => s.type==='awards').length;
 const initialType = stories.find(s=>s.id===initial)?.type;
-let filter = viewFor(initial) ? initial : (['video','papers'].includes(initialType) ? initialType : 'all');
+let filter = viewFor(initial) ? initial : (['video','papers','awards'].includes(initialType) ? initialType : 'all');
 let current = '';
 const t = value => Array.isArray(value) ? value[lang === 'en' ? 1 : 0] : value;
 const tr = (vi, en) => t([vi, en]);
@@ -49,20 +48,20 @@ function cta(s) {
 }
 function paperCard(s, i) {
   const chapter = papers.indexOf(s);
-  const focused = filter==='papers';
+  const focused = viewFor(filter)==='papers';
   const label = s.label + (s.invitation ? ' · Poster '+s.paperId : '');
   const proof = s.invitation || s.proof;
   const back = 'assets/previews/'+proof.replace(/\.[^.]+$/, '')+'-320.webp';
   const [w,h] = imageInfo[proof] || [3,4];
   const title = t(s.title);
-  return `<article class="entry papers${s.invitation?' has-poster':''}${chapter%2?' reverse':''}" id="item-${s.id}">
+  return `<article class="entry papers${s.invitation?' has-poster':''}${!focused && chapter%2?' reverse':''}" id="item-${s.id}">
     <div class="copy">
       <div class="meta">
-        <span class="tag">${label}</span>${focused?'':arrow}
+        <span class="tag">${label}</span>${arrow}
       </div>
-      ${focused ? `<p class="question">${t(s.question)}</p><p class="finding">${t(s.finding)}</p>` : ''}
-      <h2><a href="#${s.id}" aria-haspopup="dialog" aria-label="${cta(s)} · ${title}"><span lang="en">${title}</span>${focused?arrow:''}</a></h2>
-      ${focused?'':`<p class="finding">${t(s.demo.summary)}</p>`}
+      <h2><a href="#${s.id}" aria-haspopup="dialog" aria-label="${cta(s)} · ${title}"><span lang="en">${title}</span></a></h2>
+      ${focused ? `<p class="byline">${s.authors}</p>` : ''}
+      <p class="finding">${t(focused ? s.finding : s.demo.summary)}</p>
       <a class="related-demo" href="#gallery/${s.demo.number}" aria-haspopup="dialog">${screenIcon}${t(s.demo.label)}</a>
     </div>
     <div class="paper-scene" aria-hidden="true">
@@ -105,15 +104,24 @@ function render() {
   el('nav').setAttribute('aria-label',tr('Điều hướng chính','Main navigation'));
   document.querySelector('.languages').setAttribute('aria-label',tr('Ngôn ngữ','Language'));
   el('pointer').firstElementChild.textContent = tr('Xem demo','View demo');
-  el('nav').innerHTML = `<a href="#about">${tr('Giới thiệu','About')}</a><a ${active('story')} href="#story">${tr('Câu chuyện','Story')}</a><a ${active('team')} href="#team">${teamTitle}</a><a ${active('all')} href="#all">Portfolio</a><a ${active('gallery')} href="#gallery">${demoTitle}</a><a href="#video">${play}Video</a>`;
+  el('nav').innerHTML = `
+    <a href="#about">${tr('Giới thiệu','About')}</a>
+    <a ${active('story')} href="#story">${tr('Câu chuyện','Story')}</a>
+    <a ${active('team')} href="#team">${teamTitle}</a>
+    <a ${active('all')} href="#all">Portfolio</a>
+    <a ${active('awards')} href="#awards">R&amp;D</a>
+    <a ${active('papers')} href="#papers">Publications</a>
+    <a ${active('gallery')} href="#gallery">${demoTitle}</a>
+    <a href="#video">${play}Video</a>`;
   el('entries').classList.toggle('grid',gallery);
   el('entries').classList.toggle('team',team);
   el('entries').classList.toggle('story',story);
   el('filters').hidden = team || story;
-  const groups=team || story ? {} : gallery ? galleryLabels : labels;
+  const groups = filtersByView[view] || {};
   document.querySelectorAll('[data-lang]').forEach(btn => btn.setAttribute('aria-pressed',btn.dataset.lang===lang));
-  el('filters').setAttribute('aria-label', tr('Lọc theo danh mục', 'Filter by category'));
-  const shortLabels = {papers:tr('Nghiên cứu','Papers'), analysis:tr('Phân tích','Analysis'), insights:tr('Thị trường','Insights'), studio:tr('Sáng tạo','Studio')};
+  el('filters').setAttribute('aria-label', view==='awards' ? tr('Lọc theo cấp cuộc thi','Filter by competition level') :
+    view==='papers' ? tr('Lọc theo hội thảo','Filter by conference') : tr('Lọc theo danh mục','Filter by category'));
+  const shortLabels = {papers:view==='all' && tr('Nghiên cứu','Papers'), analysis:tr('Phân tích','Analysis'), insights:tr('Thị trường','Insights'), studio:tr('Sáng tạo','Studio')};
   el('filters').innerHTML = Object.keys(groups).map(id => {
     const label = t(groups[id]);
     const text = shortLabels[id] ? `<span class="wide-label">${label}</span><span class="small-label">${shortLabels[id]}</span>` : label;
@@ -128,14 +136,12 @@ function render() {
 function renderList(filterChange = false) {
   const view = viewFor(filter);
   const resume = storyView.unmount();
-  const research = filter==='papers';
-  const changedHeading = el('entries').classList.contains('research')!==research;
-  el('entries').classList.toggle('research',research);
-  if (!filterChange || changedHeading) {
-    const overview = view==='all' && !research;
+  el('entries').classList.toggle('research',view==='papers');
+  if (!filterChange) {
+    const overview = view==='all';
     const title = view==='story' ? tr('Câu chuyện','EVIRA Story') :
       view==='team' ? tr('Đội ngũ','Team') : view==='gallery' ? demoTitle :
-      research ? tr('Nghiên cứu','Research') : 'EVIRA';
+      view==='awards' ? 'R&D' : view==='papers' ? 'Publications' : 'EVIRA';
     document.querySelector('h1').textContent = title;
     document.title = overview ? tr('EVIRA — AI phân tích video thương mại điện tử', 'EVIRA — AI for e-commerce video analytics') :
       view==='story' ? tr('Câu chuyện EVIRA','EVIRA Story') : 'EVIRA — '+title;
@@ -145,7 +151,8 @@ function renderList(filterChange = false) {
     el('subtitle').textContent = view==='story' ? tr('Từ video tiệm bánh dài 37 giây đến ý tưởng kịch bản mới','From a 37-second bakery video to a new script idea') :
       view==='team' ? tr('EVIRA tại Đại học Đà Nẵng','EVIRA at the University of Danang') :
       view==='gallery' ? tr('Giao diện EVIRA qua 12 hình ảnh','12 screenshots of EVIRA in action') :
-      research ? tr('Điều gì làm một video nổi bật trên TikTok?','What makes a TikTok video stand out?') :
+      view==='awards' ? tr('Giải thưởng khởi nghiệp và đổi mới sáng tạo','Startup and innovation awards') :
+      view==='papers' ? tr('Nghiên cứu của EVIRA tại AICON và DEFI','EVIRA research at AICON and DEFI') :
       tr('AI giúp người bán hiểu điều gì thu\u00a0hút người xem trong video TikTok.', 'AI helps sellers understand what draws viewers to their TikTok videos.');
     el('hero-actions').hidden = !overview;
     el('hero-actions').innerHTML = overview ? `
@@ -155,7 +162,6 @@ function renderList(filterChange = false) {
     el('highlights').innerHTML = overview ? `
       <a href="#awards"><b>${awardCount}</b> ${tr('giải thưởng','awards')}${arrow}</a>
       <a href="#papers"><b>${papers.length}</b> ${tr('bài báo được chấp nhận','accepted papers')}${arrow}</a>` : '';
-    if (filterChange) motion.replayHeading();
   }
   if (view==='all') {
     const navKey = filter==='video' ? '#video' : '#all';
@@ -171,9 +177,9 @@ function renderList(filterChange = false) {
   else if (filter==='team') renderTeam();
   else if (Object.hasOwn(galleryLabels,filter)) renderGallery();
   else {
-    const selected = stories.filter(s => filter==='all' || s.type===filter || (filter==='awards' && s.milestone));
+    const selected = stories.filter(s => filter==='all' || s.type===filter || s.category===filter);
     el('entries').innerHTML = selected.map(card).join('');
-    el('status').textContent = t(labels[filter])+' · '+selected.length+tr(' mục',' entries');
+    el('status').textContent = t(filtersByView[view][filter])+' · '+selected.length+tr(' mục',' entries');
   }
   motion.watchList(filterChange);
 }
@@ -567,8 +573,10 @@ document.addEventListener('click', event => {
     render();
   }
   if (btn.dataset.filter) {
-    history.replaceState(null,'','#'+btn.dataset.filter);
+    const changeView = viewFor(btn.dataset.filter)!==viewFor(filter);
+    history[changeView ? 'pushState' : 'replaceState'](null,'','#'+btn.dataset.filter);
     route();
+    if (changeView) window.scrollTo(0,0);
   }
   if (btn.dataset.time) {
     const player = viewer.querySelector('video');

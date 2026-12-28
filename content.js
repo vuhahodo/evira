@@ -1,10 +1,22 @@
 // Labels are Vietnamese first, English second. Source titles and author order follow the originals.
 const labels = {
   all: ['Tất cả', 'All'],
-  awards: ['Thành tích', 'Achievements'],
+  awards: ['Giải thưởng', 'Awards'],
   papers: ['Bài báo khoa học', 'Research papers'],
   news: ['Báo chí', 'Press'],
   video: ['Video', 'Video']
+};
+// The first key is the section's permanent link. Other keys filter its entries.
+const awardLabels = {
+  awards: ['Tất cả', 'All'],
+  'awards-international': ['Quốc tế', 'International'],
+  'awards-city': ['Thành phố', 'City'],
+  'awards-university': ['Đại học', 'University']
+};
+const paperLabels = {
+  papers: ['Tất cả', 'All'],
+  'papers-aicon': 'EAI AICON',
+  'papers-defi': 'DEFI'
 };
 const press = [
   null,
@@ -39,7 +51,7 @@ const advisors = [
 const pisiStudents = 'Trương Công Hoàng Thành, Hồ Đình Tuấn Kiệt, Huỳnh Thị Phước, Trương Huỳnh Mỹ Tâm, Nguyễn Bảo Gia Hân';
 const stories = [
   {
-    id:'apisi', type:'awards', label:'ACIR+ · APISI 2026', date:'11.07.2026',
+    id:'apisi', type:'awards', category:'awards-international', label:'ACIR+ · APISI 2026', date:'11.07.2026',
     title:['Giải Nhất APISI 2026', 'First Prize at APISI 2026'],
     prize:['Giải Nhất','First Prize'],
     event:['Chương trình Ươm mầm ý tưởng sáng\u00a0tạo và khởi nghiệp sinh viên Đông Nam Á','The 2nd ACIR+ Program Incubation of Start-ups and Innovation'],
@@ -51,7 +63,7 @@ const stories = [
     url:udn+'truong-dai-hoc-cong-nghe-thong-tin-va-truyen-thong-viet-han-dhdn-voi-chuoi-hoi-thao-doi-moi-sang-tao-khoi-nghiep-quoc-te-awris-apisi-2026'
   },
   {
-    id:'pisi', type:'awards', label:'VKU · PISI 2026', date:'23.06.2026',
+    id:'pisi', type:'awards', category:'awards-university', label:'VKU · PISI 2026', date:'23.06.2026',
     title:['Giải Nhì PISI 2026', 'Second Prize at PISI 2026'],
     prize:['Giải Nhì','Second Prize'],
     event:['Chương trình Ươm mầm ý tưởng sáng tạo và khởi nghiệp','Student Innovation and Startup Incubation Program'],
@@ -63,7 +75,7 @@ const stories = [
     url:udn+'pisi-2026-lan-toa-tinh-than-doi-moi-sang-tao-va-khoi-nghiep-trong-sinh-vien'
   },
   {
-    id:'siec', type:'awards', label:'SIEC 2026', date:'27.09.2026', size:[1240,806],
+    id:'siec', type:'awards', category:'awards-university', label:'SIEC 2026', date:'27.09.2026', size:[1240,806],
     certificate:['Giấy khen ký ngày 06/10/2026 theo Quyết định 3995/QĐ-ĐHĐN','Commendation signed on 6 October 2026 under Decision 3995/QĐ-ĐHĐN'],
     title:['Giải Khuyến khích SIEC 2026', 'Consolation Prize at SIEC 2026'],
     prize:['Giải Khuyến khích','Consolation Prize'],
@@ -75,7 +87,7 @@ const stories = [
     url:'https://www.udn.vn/tin-tuc-khac/chi-tiet/chung-ket-cuoc-thi-khoi-nghiep-doi-moi-sang-tao-trong-sinh-vien-nam-2026-be-phong-cho-cac-du-an-khoi-nghiep-vuon-cao'
   },
   {
-    id:'surf', type:'awards', label:'SURF 2026', date:'19.08.2026', size:[1536,2048],
+    id:'surf', type:'awards', category:'awards-city', label:'SURF 2026', date:'19.08.2026', size:[1536,2048],
     certificate:['Giấy chứng nhận ký ngày 18/08/2026 theo Quyết định 184/QĐ-BTC','Certificate signed on 18 August 2026 under Decision 184/QĐ-BTC'],
     title:['Giải Khuyến khích SURF 2026', 'Consolation Prize at SURF 2026'],
     prize:['Giải Khuyến khích','Consolation Prize'],
@@ -100,7 +112,7 @@ const stories = [
     desc:['Đoàn Đại học Đà Nẵng giới thiệu hành trình nhóm sinh viên kết hợp hình ảnh, âm thanh, lời nói và phản hồi của người xem để phân tích video bán hàng.', 'The University of Danang Youth Union profiles the students behind EVIRA and their work combining visuals, audio, speech and viewer feedback to analyze shopping videos.']
   },
   {
-    id:'aicon', type:'papers', label:'EAI AICON 2026', date:'06.12.2026',
+    id:'aicon', type:'papers', category:'papers-aicon', label:'EAI AICON 2026', date:'06.12.2026',
     result:['Mô hình XGBoost đạt tương quan thứ hạng Spearman trung bình 0,1923 trong từng kênh, so với 0,1236 khi chỉ xếp theo thứ tự đăng. Hồ sơ và lịch sử của nhà sáng tạo chiếm 44,4% tổng độ quan trọng theo SHAP.', 'XGBoost achieved a mean within-creator Spearman rank correlation of 0.1923, compared with 0.1236 for posting order alone. Creator profile and history accounted for 44.4% of total SHAP importance.'],
     demo:{
       number:8, label:['Xem thống kê nhà sáng tạo','View creator stats'],
@@ -117,7 +129,7 @@ const stories = [
     image:'aicon-abstract.png', size:[835,908], proof:'aicon.jpg', pdf:'aicon.pdf'
   },
   {
-    id:'defi-hook', type:'papers', label:'DEFI 2026', date:'30.12.2026',
+    id:'defi-hook', type:'papers', category:'papers-defi', label:'DEFI 2026', date:'30.12.2026',
     repository:'https://github.com/thanhkira16/ViTIED-Hook',
     result:['Điểm tương tác (ES) quy đổi lượt thích, bình luận, chia sẻ và lưu trên mỗi 100 lượt xem sang thang 0–100. Với CatBoost, chú thích và hashtag chiếm 59,02% tổng độ quan trọng theo SHAP, các đặc trưng mở đầu chiếm 21,13%. Nhóm chưa kiểm định ý nghĩa thống kê của mức cải thiện.', 'Engagement Score (ES) scales likes, comments, shares and saves per 100 views to 0–100. For CatBoost, captions and hashtags accounted for 59.02% of SHAP importance and opening features for 21.13%. The improvement was not tested for statistical significance.'],
     demo:{
@@ -127,14 +139,14 @@ const stories = [
     shortTitle:['Năm giây đầu','The First Five Seconds'],
     scheduleRow:[793,895],
     question:['Năm giây đầu có giúp dự đoán tương tác?', 'Can the first five seconds help predict engagement?'],
-    finding:['Có, nhưng mức cải thiện nhỏ. Trên 7.046 video tiếng Việt, cả năm mô hình đều xếp hạng video tốt hơn khi có thêm dữ liệu từ đoạn mở đầu.', 'Yes, by a small margin. Across 7,046 Vietnamese videos, all five models ranked videos slightly better with cues from the opening seconds.'],
+    finding:['Trên 7.046 video tiếng Việt, dữ liệu từ năm giây mở đầu giúp cả năm mô hình xếp hạng mức tương tác tốt hơn một chút.', 'Across 7,046 Vietnamese videos, all five models ranked engagement slightly more accurately with cues from the first five seconds.'],
     title:'The First Five Seconds: Assessing Multimodal Hook Features for Engagement Score Prediction in TikTok Videos',
     authors:'Thanh Truong-Cong-Hoang, Tam Truong-Huynh-My, Bich Le-Thi-Ngoc, Phuoc Huynh-Thi, Ha Do-Phuc-Vu, Nga Le-Thi-Thu',
     desc:['Nhóm phân tích 7.046 video TikTok tiếng Việt của 358 nhà sáng tạo. Khi bổ sung 14 đặc trưng của năm giây mở đầu, tương quan Spearman trung bình của CatBoost tăng từ 0,2213 lên 0,2350. Mô hình xếp hạng video tốt hơn một chút nhưng vẫn khó dự đoán chính xác điểm tương tác.', 'The team analyzed 7,046 Vietnamese TikTok videos from 358 creators. Adding 14 features from the opening five seconds raised CatBoost’s mean Spearman correlation from 0.2213 to 0.2350. Video ranking improved modestly, while exact engagement scores remained difficult to predict.'],
     paperId:'87', time:'11:05–11:10', image:'defi-87-poster.jpg', size:[794,1191], invitation:'defi-hook.jpg', pdf:'defi-hook.pdf'
   },
   {
-    id:'defi-shap', type:'papers', label:'DEFI 2026', date:'30.12.2026',
+    id:'defi-shap', type:'papers', category:'papers-defi', label:'DEFI 2026', date:'30.12.2026',
     repository:'https://github.com/vuhahodo/DEFI-2026-TikTok',
     result:['Viral Score (VS) tính lượt thích, bình luận và chia sẻ trên 100 lượt xem. Khi chia dữ liệu ngẫu nhiên, phong cách nội dung chiếm 59,08% tổng độ quan trọng theo SHAP. R² đạt 0,6008 với cách chia này, 0,4515 khi chia theo thời gian và 0,1650 với nhà sáng tạo mới.', 'Viral Score (VS) counts likes, comments and shares per 100 views. Content style accounted for 59.08% of SHAP importance on a random split. R² was 0.6008 on that split, 0.4515 on a temporal split and 0.1650 for unseen creators.'],
     demo:{
