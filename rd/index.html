@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>EVIRA — R&amp;D</title>
+<script>
+  // Static hosts serve /rd as /rd/. Load the shared app with its original asset base.
+  const root = new URL('../', location.href);
+  root.search = location.search;
+  root.hash = location.hash || 'rd';
+  location.replace(root.href);
+</script>
+<a href="../#rd">Open EVIRA R&amp;D</a>
+</html>

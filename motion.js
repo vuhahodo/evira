@@ -4,7 +4,6 @@
 // without a scroll. Content remains usable if motion or the observer is unavailable.
 const motion = (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const mouse = matchMedia('(hover: hover) and (pointer: fine)');
   const pointer = document.getElementById('pointer');
   const heading = document.querySelector('.hero');
   const footer = document.querySelector('footer');
@@ -96,10 +95,8 @@ const motion = (() => {
         {duration:520, easing:'cubic-bezier(.165,.84,.44,1)'});
     }
   }
-  // The primary pointer can be touch even while a mouse is connected.
-  // Use the media query only for the initial desktop position.
-  let x = innerWidth/2, y = innerHeight/2, tx = x, ty = y, frame;
-  if (mouse.matches && !reduced.matches) pointer.classList.add('visible');
+  // Wait for real mouse coordinates before showing the ring.
+  let x, y, tx, ty, frame;
   function follow() {
     const ease = reduced.matches ? 1 : .5;
     x += (tx-x) * ease;
@@ -113,7 +110,9 @@ const motion = (() => {
     frame = 0;
   }
   function trackPointer(event) {
-    if (reduced.matches || event.pointerType !== 'mouse') {
+    if (reduced.matches || event.pointerType !== 'mouse' ||
+        event.clientX >= document.documentElement.clientWidth ||
+        event.clientY >= document.documentElement.clientHeight) {
       hide();
       return;
     }
@@ -131,6 +130,8 @@ const motion = (() => {
   document.addEventListener('pointerdown', trackPointer, {passive:true});
   document.documentElement.addEventListener('pointerleave', hide);
   window.addEventListener('blur', hide);
+  window.addEventListener('resize', hide);
+  document.addEventListener('pointercancel', hide);
   // A modal is painted above the rest of the document, including fixed layers.
   const dialog = document.getElementById('viewer');
   new MutationObserver(() => {

@@ -13,7 +13,7 @@ body:has(.story a:hover) #pointer::before{width:28px;height:28px}
 #story-index a:is(:hover,[aria-current]){color:#fff;border-bottom-color:var(--orange)}
 #story-index a:is(:hover,[aria-current]) span{color:#ffa361}
 #story-index a:focus-visible{outline-offset:-3px}
-.story-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.19fr);grid-template-rows:repeat(var(--chapter-count),auto);column-gap:clamp(45px,6vw,116px);padding-inline:clamp(15px,2.3vw,46px)}
+.story-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--chapter-count),auto);column-gap:clamp(40px,4vw,80px);padding-inline:clamp(15px,2.3vw,46px)}
 .story-chapter{grid-column:1;min-width:0;min-height:clamp(480px,69svh,780px);padding:clamp(48px,8vh,92px) 0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;scroll-margin-top:82px}
 .story-chapter:first-child{min-height:clamp(410px,55svh,640px)}
 .story-chapter:not(:first-child){border-top:1px solid #ffffff2e}
@@ -76,7 +76,7 @@ body:has(.story a:hover) #pointer::before{width:28px;height:28px}
   #story-index a{min-height:54px}
   .story-chapter:first-child{min-height:360px;padding-block:38px}
   .story-frame[data-slug="problem"]{margin-top:clamp(32px,7svh,55px)}
-  .story-frame{max-width:min(100%,calc((100svh - 152px)*1.5));width:100%;justify-self:center}
+  .story-frame{max-width:min(100%,calc((100svh - 152px)*1.5));width:100%;justify-self:end}
 }
 @media(max-width:991px){
   .story-layout{display:block;max-width:700px;margin:auto;padding:0 20px}

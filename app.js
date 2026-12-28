@@ -1,21 +1,28 @@
 'use strict';
 const el = id => document.getElementById(id);
 const viewer = el('viewer');
-const params = new URLSearchParams(location.search);
-let lang = params.get('lang') === 'vi' ? 'vi' : 'en';
-const filtersByView = {awards:awardLabels, papers:paperLabels, gallery:galleryLabels, all:labels};
+const filtersByView = {awards:awardLabels, papers:paperLabels, gallery:{gallery:'Gallery',news:'Press'}, all:labels};
 function viewFor(key) {
-  if (key==='story' || key==='team') return key;
+  if (key==='team' || key==='about' || key==='research') return 'team';
+  if (key==='story' || key==='contact') return key;
+  if (key!=='gallery' && Object.hasOwn(galleryLabels,key)) return 'awards';
   return Object.keys(filtersByView).find(view => Object.hasOwn(filtersByView[view],key));
 }
-const initial = location.hash.slice(1).split('/')[0];
+// Resolve relative to the site root, including a GitHub Pages project prefix.
+const siteRoot = new URL('./',location.href);
+const rdPath = new URL('rd',siteRoot).pathname;
+function currentRoute() {
+  const hash = location.hash.slice(1);
+  if (!hash) return location.pathname===rdPath ? 'awards' : 'all';
+  return hash.replace(/^(?:rd|demo|startup-awards)(?=\/|$)/,'awards');
+}
+const initial = currentRoute().split('/')[0];
 const papers = stories.filter(s => s.type==='papers');
-const awardCount = stories.filter(s => s.type==='awards').length;
 const initialType = stories.find(s=>s.id===initial)?.type;
 let filter = viewFor(initial) ? initial : (['video','papers','awards'].includes(initialType) ? initialType : 'all');
 let current = '';
-const t = value => Array.isArray(value) ? value[lang === 'en' ? 1 : 0] : value;
-const tr = (vi, en) => t([vi, en]);
+const t = value => Array.isArray(value) ? value[1] : value;
+const tr = (_, en) => en;
 const icon = path => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 const arrow = icon('<path d="M5 19 19 5M5.5 5H19v13.5"/>');
 const play = icon('<path d="M6 3.8 20 12 6 20.2Z" fill="currentColor" stroke="none"/>');
@@ -25,7 +32,7 @@ const pitchLink = () => `<a class="out" href="#pitching-apisi">${play}${tr('Xem 
 const demoTitle = 'EVIRA Demo';
 const mediaRoot = 'assets/';
 const mediaUrl = file => mediaRoot + file;
-const isDetail = key => key==='about' || stories.some(s=>s.id===key);
+const isDetail = key => stories.some(s=>s.id===key);
 const external = (href, name) => `<a class="out" href="${href}" target="_blank" rel="noopener noreferrer">${name} ${arrow}</a>`;
 const cardSizes = '(max-width:365px) calc(100vw - 52px), (max-width:767px) calc(100vw - 62px), (max-width:991px) 300px, (min-width:1440px) 420px, 390px';
 // Keep the original as fallback. Offscreen cards get no network URL until nearby.
@@ -62,7 +69,7 @@ function paperCard(s, i) {
       <h2><a href="#${s.id}" aria-haspopup="dialog" aria-label="${cta(s)} · ${title}"><span lang="en">${title}</span></a></h2>
       ${focused ? `<p class="byline">${s.authors}</p>` : ''}
       <p class="finding">${t(focused ? s.finding : s.demo.summary)}</p>
-      <a class="related-demo" href="#gallery/${s.demo.number}" aria-haspopup="dialog">${screenIcon}${t(s.demo.label)}</a>
+      <a class="related-demo" href="rd#demo/${s.demo.number}" aria-haspopup="dialog">${screenIcon}${t(s.demo.label)}</a>
     </div>
     <div class="paper-scene" aria-hidden="true">
       <div class="paper-stack">
@@ -78,7 +85,7 @@ function card(s, i) {
   if (s.type==='papers') return paperCard(s,i);
   const isVideo = s.type === 'video';
   const sizes = s.id==='surf' ? '244px' : cardSizes;
-  const highlight = s.milestone && filter!=='news';
+  const highlight = s.milestone && viewFor(filter)!=='gallery';
   const label = highlight ? s.milestone.label : t(s.label);
   const title = t(highlight ? s.milestone.title : s.title);
   return `<article class="entry ${s.type}" id="item-${s.id}">
@@ -94,88 +101,82 @@ function card(s, i) {
   </article>`;
 }
 function render() {
-  document.documentElement.lang = lang;
   const view = viewFor(filter);
-  const gallery = view==='gallery', team = view==='team', story = view==='story';
-  el('skip').textContent = tr('Đến nội dung', 'Skip to content');
-  el('skip').href = team || story ? '#entries' : '#filters';
-  const active = key => view===key ? 'class="active" aria-current="page"' : '';
-  const teamTitle = tr('Đội ngũ','Team');
-  el('nav').setAttribute('aria-label',tr('Điều hướng chính','Main navigation'));
-  document.querySelector('.languages').setAttribute('aria-label',tr('Ngôn ngữ','Language'));
-  el('pointer').firstElementChild.textContent = tr('Xem demo','View demo');
-  el('nav').innerHTML = `
-    <a href="#about">${tr('Giới thiệu','About')}</a>
-    <a ${active('story')} href="#story">${tr('Câu chuyện','Story')}</a>
-    <a ${active('team')} href="#team">${teamTitle}</a>
-    <a ${active('all')} href="#all">Portfolio</a>
-    <a ${active('awards')} href="#awards">R&amp;D</a>
-    <a ${active('papers')} href="#papers">Publications</a>
-    <a ${active('gallery')} href="#gallery">${demoTitle}</a>
-    <a href="#video">${play}Video</a>`;
-  el('entries').classList.toggle('grid',gallery);
-  el('entries').classList.toggle('team',team);
-  el('entries').classList.toggle('story',story);
-  el('filters').hidden = team || story;
-  const groups = filtersByView[view] || {};
-  document.querySelectorAll('[data-lang]').forEach(btn => btn.setAttribute('aria-pressed',btn.dataset.lang===lang));
-  el('filters').setAttribute('aria-label', view==='awards' ? tr('Lọc theo cấp cuộc thi','Filter by competition level') :
-    view==='papers' ? tr('Lọc theo hội thảo','Filter by conference') : tr('Lọc theo danh mục','Filter by category'));
-  const shortLabels = {papers:view==='all' && tr('Nghiên cứu','Papers'), analysis:tr('Phân tích','Analysis'), insights:tr('Thị trường','Insights'), studio:tr('Sáng tạo','Studio')};
-  el('filters').innerHTML = Object.keys(groups).map(id => {
-    const label = t(groups[id]);
-    const text = shortLabels[id] ? `<span class="wide-label">${label}</span><span class="small-label">${shortLabels[id]}</span>` : label;
-    return `<button data-filter="${id}" aria-label="${label}" aria-pressed="${filter===id}">${text}</button>`;
-  }).join('');
+  const demos = view==='awards';
+  const menu = [
+    ['all','Home'], ['about','About'], ['awards','R&D'],
+    ['papers','Publications'], ['gallery','Gallery'], ['contact','Contact']
+  ];
+  const currentPage = view==='story' ? 'all' : view==='team' ? 'about' : view;
+  el('pointer').firstElementChild.textContent = 'View demo';
+  el('nav').innerHTML = menu.map(([key,label]) =>
+    `<a href="${key==='awards' ? 'rd' : '#'+key}" ${currentPage===key ? 'class="active" aria-current="page"' : ''}>${label}</a>`).join('');
+  el('entries').classList.remove('grid');
+  el('entries').classList.toggle('team',view==='team');
+  el('entries').classList.toggle('story',view==='all' || view==='story');
   el('return').textContent = tr('Về đầu trang', 'Back to top');
-  el('explore').href = gallery ? '#papers' : '#gallery';
-  el('explore').innerHTML = (gallery ? tr('Nghiên cứu','Research') : demoTitle)+' '+arrow;
+  el('explore').href = demos ? '#papers' : 'rd';
+  el('explore').innerHTML = (demos ? 'Publications' : demoTitle)+' '+arrow;
   el('close').setAttribute('aria-label',tr('Đóng','Close'));
   renderList();
 }
 function renderList(filterChange = false) {
+  album = [];
   const view = viewFor(filter);
   const resume = storyView.unmount();
   el('entries').classList.toggle('research',view==='papers');
   if (!filterChange) {
-    const overview = view==='all';
-    const title = view==='story' ? tr('Câu chuyện','EVIRA Story') :
-      view==='team' ? tr('Đội ngũ','Team') : view==='gallery' ? demoTitle :
+    const overview = view==='all' || view==='story';
+    const title = overview ? 'EVIRA' :
+      view==='team' ? 'About' : view==='gallery' ? 'Gallery' : view==='contact' ? 'Contact' :
       view==='awards' ? 'R&D' : view==='papers' ? 'Publications' : 'EVIRA';
     document.querySelector('h1').textContent = title;
     document.title = overview ? tr('EVIRA — AI phân tích video thương mại điện tử', 'EVIRA — AI for e-commerce video analytics') :
-      view==='story' ? tr('Câu chuyện EVIRA','EVIRA Story') : 'EVIRA — '+title;
+      'EVIRA — '+title;
     const quickLink = document.querySelector('.quick-demo');
-    quickLink.href = view==='gallery' || view==='story' ? '#all' : overview ? '#story' : '#gallery';
-    quickLink.textContent = quickLink.hash==='#all' ? 'Portfolio' : overview ? tr('Câu chuyện','Story') : demoTitle;
-    el('subtitle').textContent = view==='story' ? tr('Từ video tiệm bánh dài 37 giây đến ý tưởng kịch bản mới','From a 37-second bakery video to a new script idea') :
+    quickLink.href = view==='awards' || view==='story' ? '#all' : overview ? '#story' : 'rd';
+    quickLink.textContent = quickLink.hash==='#all' ? 'Home' : overview ? tr('Câu chuyện','Story') : demoTitle;
+    el('subtitle').textContent =
+      view==='contact' ? 'Research and collaboration enquiries for the EVIRA team lead' :
       view==='team' ? tr('EVIRA tại Đại học Đà Nẵng','EVIRA at the University of Danang') :
-      view==='gallery' ? tr('Giao diện EVIRA qua 12 hình ảnh','12 screenshots of EVIRA in action') :
-      view==='awards' ? tr('Giải thưởng khởi nghiệp và đổi mới sáng tạo','Startup and innovation awards') :
+      view==='gallery' ? 'EVIRA in the press' :
+      view==='awards' ? 'Product demos and startup awards' :
       view==='papers' ? tr('Nghiên cứu của EVIRA tại AICON và DEFI','EVIRA research at AICON and DEFI') :
       tr('AI giúp người bán hiểu điều gì thu\u00a0hút người xem trong video TikTok.', 'AI helps sellers understand what draws viewers to their TikTok videos.');
-    el('hero-actions').hidden = !overview;
-    el('hero-actions').innerHTML = overview ? `
-      <a href="#gallery">${screenIcon}${tr('Xem demo','View demo')}</a>
-      <a href="#pitching-apisi" aria-haspopup="dialog">${play}${tr('Pitching APISI','APISI pitch')}</a>` : '';
+    document.querySelector('.hero .areas')?.remove();
+    if (overview) el('highlights').insertAdjacentHTML('afterend', areasSection());
     el('highlights').hidden = !overview;
     el('highlights').innerHTML = overview ? `
-      <a href="#awards"><b>${awardCount}</b> ${tr('giải thưởng','awards')}${arrow}</a>
+
+      <a href="rd#startup-awards"><b>${stories.filter(item=>item.type==='awards').length}</b> startup awards${arrow}</a>
       <a href="#papers"><b>${papers.length}</b> ${tr('bài báo được chấp nhận','accepted papers')}${arrow}</a>` : '';
   }
-  if (view==='all') {
-    const navKey = filter==='video' ? '#video' : '#all';
-    for (const link of el('nav').querySelectorAll('a')) {
-      link.classList.toggle('active',link.hash===navKey);
-      if (link.hash===navKey) link.setAttribute('aria-current','page');
-      else link.removeAttribute('aria-current');
-    }
+  if (view==='awards') {
+    const list = el('entries');
+    list.replaceChildren();
+    const awards = stories.filter(item => item.type==='awards' && (filter==='awards' || item.category===filter));
+    const category = Object.hasOwn(galleryLabels,filter) ? filter : 'gallery';
+    list.innerHTML = `
+      <h2 class="lab-heading" id="product-demos">Product demos</h2>${demoCards(category)}
+      ${awards.length ? '<h2 class="lab-heading" id="startup-awards">Startup awards</h2>' : ''}${awards.map(card).join('')}`;
+    list.classList.add('grid');
+    el('status').textContent = album.length+' demos · '+awards.length+' awards';
   }
-  if (filterChange) motion.moveUnderline(el('filters'), filter);
-  document.querySelectorAll('[data-filter]').forEach(btn => btn.setAttribute('aria-pressed',btn.dataset.filter === filter));
-  if (filter==='story') storyView.mount(resume);
-  else if (filter==='team') renderTeam();
-  else if (Object.hasOwn(galleryLabels,filter)) renderGallery();
+  else if (view==='all' || view==='story') {
+    storyView.mount(resume);
+    const videos = ['phong-su','pitching-apisi'].map(id=>homeFeature(stories.find(s=>s.id===id)));
+    el('entries').insertAdjacentHTML('beforeend',videos.join(''));
+  }
+  else if (view==='team') renderTeam();
+  else if (view==='contact') {
+    el('status').textContent = 'Contact';
+    el('entries').innerHTML = contactSection();
+  }
+  else if (view==='gallery') {
+    const coverage = stories.filter(item => item.type==='news');
+    el('entries').innerHTML = coverage.map(card).join('');
+    el('status').textContent = 'Press coverage · '+coverage.length+' stories';
+  }
   else {
     const selected = stories.filter(s => filter==='all' || s.type===filter || s.category===filter);
     el('entries').innerHTML = selected.map(card).join('');
@@ -295,52 +296,101 @@ function projectPhoto() {
     <figcaption>${title} · ${external(press[1].url,tr('Ảnh H.V, Báo Đà Nẵng','Photo by H.V, Báo Đà Nẵng'))}</figcaption>
   </figure>`;
 }
-function showAbout() {
-  el('bar-title').textContent = tr('Giới thiệu','About');
-  el('content').innerHTML = `<h2 id="detail-title">EVIRA</h2>
+function projectSection() {
+  return `<section class="lab-copy"><h2 class="lab-heading">The EVIRA project</h2>
     <p>${tr('Khi lên ý tưởng cho một video bán hàng trên TikTok, bạn nên giới thiệu sản phẩm ngay từ đầu hay mở bằng một câu chuyện? EVIRA giúp người bán và công ty quảng cáo đối chiếu lời thoại, hình ảnh và phản hồi của người xem để chọn cách mở đầu cho chiến dịch tiếp theo.', 'Should a TikTok ad show the product immediately or open with a story? EVIRA helps sellers and agencies compare scripts, visuals and viewer feedback to choose an opening for their next campaign.')}</p>
-    <div class="links"><a class="out" href="#gallery">${screenIcon}${demoTitle}</a>${pitchLink()}<a class="out" href="#phong-su">${play}${tr('Xem phóng sự','Watch the feature')}</a></div>
+    <div class="links"><a class="out" href="rd">${screenIcon}${demoTitle}</a>${pitchLink()}<a class="out" href="#phong-su">${play}${tr('Xem phóng sự','Watch the feature')}</a></div>
     <p>${tr('Nhóm sinh viên Đại học Đà Nẵng phát triển EVIRA và được chọn vào nhóm 15 dự án ươm tạo tại DNES năm 2026. Nhóm đề xuất thu phí qua các gói thuê bao, gói lượt sử dụng và quyền truy cập API.', 'Students at the University of Danang built EVIRA. DNES selected it for its 2026 cohort of 15 projects. The team proposes subscriptions, prepaid credits and usage-based API fees.')}</p>
     <details class="paper-info about-research"><summary>${tr('Nhóm nghiên cứu và ứng dụng AI như thế nào?', 'How does the team use AI?')}</summary>
       <p>${tr('Nhóm tự huấn luyện và đánh giá các mô hình để tìm video nổi bật trên từng kênh và phân tích yếu tố liên quan đến tương tác. Ba nghiên cứu tại AICON và DEFI trình bày kết quả, dữ liệu và giới hạn của từng thử nghiệm.', 'The team trains and evaluates models to identify standout videos on each channel and study factors related to engagement. Three AICON and DEFI papers describe the datasets, results and limits of these experiments.')}</p>
       <p>${tr('EVIRA dùng các dịch vụ của OpenAI và ElevenLabs để xử lý nội dung video và giọng nói. Nhóm cũng thử nghiệm tạo video quảng cáo bằng Seedance.', 'EVIRA uses services from OpenAI and ElevenLabs for video and speech processing. The team also experiments with Seedance to create ads.')}</p>
     </details>
-    <div class="links"><a class="out" href="#papers">${tr('Xem nghiên cứu','Explore research')} ${arrow}</a><a class="out" href="#dnes">${tr('Ươm tạo tại DNES','DNES incubator')} ${arrow}</a><a class="out" href="#team">${tr('Đội ngũ EVIRA','EVIRA team')} ${arrow}</a></div>
-    ${projectPhoto()}`;
+    <div class="links"><a class="out" href="#papers">${tr('Xem nghiên cứu','Explore research')} ${arrow}</a><a class="out" href="#dnes">${tr('Ươm tạo tại DNES','DNES incubator')} ${arrow}</a></div>
+    ${projectPhoto()}</section>`;
+}
+function areasSection() {
+  return `<section class="areas" aria-labelledby="areas-title">
+    <h2 id="areas-title">Research Areas</h2>
+    <ul>${researchAreas.map(area => `<li>${area}</li>`).join('')}</ul>
+  </section>`;
+}
+function labSection() {
+  return `<section class="lab-copy"><h2 class="lab-heading">${tr('Về nhóm nghiên cứu','About EVIRA')}</h2>
+    <p>${tr('EVIRA là nhóm sinh viên và giảng viên tại Đại học Đà Nẵng nghiên cứu cách người xem tương tác với video ngắn. Chúng tôi so sánh các video trên cùng một kênh và phân tích lời thoại, hình ảnh, âm thanh để giúp người sáng tạo chọn cách mở đầu cho video tiếp theo.',
+    'EVIRA brings together students and faculty at the University of Danang to study how viewers engage with short videos. We compare posts from the same channel and examine speech, visuals and sound to help creators choose how to open their next video.')}</p>
+    <div class="links"><a class="out" href="#contact">Contact ${arrow}</a>
+    <a class="out" href="#story">Our story ${arrow}</a></div></section>`;
+}
+function profile([name,role,school,photo,email],i) {
+  return `<li style="--order:${i}">
+    <div class="portrait-frame" aria-hidden="true">
+      ${photo.includes('.') ? `<div class="portrait"><img loading="lazy" decoding="async" src="assets/team/${photo}" alt=""></div>` :
+        `<div class="portrait team-sheet ${photo}"></div>`}
+    </div>
+    <h2>${name}</h2><span class="role">${t(role)}</span>
+    ${email ? `<a href="mailto:${email}">${email}</a>` : ''}
+    <span class="school">${t(school)}</span>
+  </li>`;
+}
+function contactSection() {
+  const [name,role,school,photo,email]=teamMembers[0];
+  return `<section class="lead-contact"><img src="assets/team/${photo}" alt="">
+    <div><h2>${name}</h2><p>${t(role)} · EVIRA</p><p>${t(school)}</p>
+    <a class="out" href="mailto:${email}">${email} ${arrow}</a></div></section>`;
 }
 function renderTeam() {
-  const title = tr('Đội ngũ EVIRA','EVIRA team');
-  el('status').textContent = title;
-  el('entries').innerHTML = `<section class="team-members" aria-label="${title}">
-      <ul class="roster">${teamMembers.map(([name,role,school,photo],i)=>
-        `<li style="--order:${i}">
-          ${photo.includes('.') ? `<div class="portrait">${previewImage('team/'+photo,'66px','native')}</div>` :
-            `<div class="portrait team-sheet ${photo}"></div>`}
-          <div class="member"><b>${name}</b><span>${t(school)}</span></div>
-          <span class="role">${t(role)}</span>
-        </li>`).join('')}</ul>
-      <h2 class="mentors">${tr('Giảng viên hướng dẫn','Academic advisors')}</h2>
-      <div class="advisors">${advisors.map(([name,photo])=>
-        `<div class="advisor"><div class="portrait">${previewImage('team/'+photo,'54px','native')}</div>
-          <span>${tr('TS.','Dr.')} ${name}</span></div>`).join('')}</div>
-    </section>`;
+  const [lead,...students]=teamMembers;
+  const mentors=advisors.map(([name,photo,email,faculty])=>[
+    tr('TS. ','Dr. ')+name, tr('Giảng viên hướng dẫn','Academic advisor'),
+    t(faculty)+'<br>'+t(vku)+tr(', Đại học Đà Nẵng',', The University of Danang'),photo,email
+  ]);
+  el('status').textContent=tr('Đội ngũ EVIRA','EVIRA team');
+  el('entries').innerHTML=`<section class="team-members">
+    <ul class="roster leadership" aria-label="${tr('Trưởng nhóm và giảng viên','Team lead and advisors')}">${[...mentors,lead].map(profile).join('')}</ul>
+    ${labSection()}
+    <h2 class="lab-heading">${tr('Thành viên','Team members')}</h2>
+    <ul class="roster">${students.map(profile).join('')}</ul>
+    ${projectSection()}
+  </section>`;
+}
+function videoPlayer(s) {
+  return `<video controls playsinline preload="metadata" aria-label="${t(s.title)}" poster="assets/${s.image}" src="${mediaUrl(s.file)}"></video>`;
+}
+function videoChapters(s) {
+  return `<div class="chapters">${s.chapters.map(([at,time,label])=>`<button data-time="${at}"><strong>${time}</strong>${t(label)}</button>`).join('')}</div>`;
+}
+el('entries').addEventListener('play', event=>{
+  if (event.target.matches('.home-feature video')) {
+    document.querySelectorAll('.home-feature video').forEach(video=>{
+      if (video!==event.target) video.pause();
+    });
+  }
+},true);
+function homeFeature(s) {
+  return `<section class="home-feature" aria-labelledby="feature-title-${s.id}">
+    ${videoPlayer(s)}
+    <div>
+      <h2 id="feature-title-${s.id}">${t(s.title)}</h2>
+      ${videoChapters(s)}
+      ${s.url ? external(s.url,'University of Danang Youth Union · Facebook') : ''}
+    </div>
+  </section>`;
 }
 function videoBody(s) {
   const extra = s.url ? external(s.url,tr('Bản gốc trên Facebook','Original on Facebook')) :
     `<a class="out" href="#apisi">${tr('Giải Nhất APISI 2026','First prize at APISI 2026')} ${arrow}</a>`;
-  return `<video controls playsinline preload="metadata" aria-label="${t(s.title)}" poster="assets/${s.image}" src="${mediaUrl(s.file)}"></video>
-    <div class="chapters">${s.chapters.map(([at,time,label])=>`<button data-time="${at}"><strong>${time}</strong>${t(label)}</button>`).join('')}</div>
+  return `${videoPlayer(s)}${videoChapters(s)}
     <div class="links">${extra}<a class="out" href="#video">${tr('Tất cả video','All videos')} ${arrow}</a></div>`;
 }
 function awardBody(s) {
   const caption = s.certificate ? t(s.certificate) : tr('Giấy chứng nhận','Certificate');
   const source = s.source ? external(s.source[1],tr('Tin từ ','Report by ')+s.source[0]) : '';
   return (s.team ? `<p class="credits"><b>${tr('Thành viên tại','Team at')} ${s.id.toUpperCase()} 2026</b> · ${s.team}<br><b>${tr('Giảng viên hướng dẫn','Supervisors')}</b> · ${s.mentors}</p>` : '')+
-    `<div class="links">${s.id==='apisi'?pitchLink():''}${external(s.url,tr('Tin từ Đại học Đà Nẵng','University of Danang report'))}${source}${s.id==='surf'?external(press[8].url,tr('Nguồn ảnh','Photo source')):''}</div>`+
+    `<div class="links">${external(s.url,tr('Tin từ Đại học Đà Nẵng','University of Danang report'))}${source}${s.id==='surf'?external(press[8].url,tr('Nguồn ảnh','Photo source')):''}</div>`+
     evidence(s.proof || s.image,caption) +
     (s.proof ? evidence(s.image,t(s.photoCaption)) : '') +
     (s.clipping ? evidence(s.clipping,tr('Trích thông báo của Đại học Đà Nẵng','Excerpt from the University of Danang')) : '') +
-    (s.id==='surf' ? evidence('press/surf-ued-excerpt.jpg',tr('Top 10 bảng Sinh viên · Trường Đại học Sư phạm, Đại học Đà Nẵng','Student top 10 · University of Danang, University of Science and Education')) : '');
+    (s.id==='surf' ? evidence('press/surf-ued-excerpt.jpg',tr('Bảng Sinh viên · Trường Đại học Sư phạm, Đại học Đà Nẵng','Student category · University of Danang, University of Science and Education')) : '');
 }
 function pressLinks(s) {
   const sources = s.id==='dnes' ? [...s.sources,1] : s.sources;
@@ -413,27 +463,27 @@ function aiconBody(s) {
     ]);
 }
 function showDetail(id) {
+  document.querySelectorAll('.home-feature video').forEach(video=>video.pause());
   viewer.querySelector('video')?.pause();
   const s = stories.find(story => story.id===id);
   current = id;
   const defi = s?.type==='papers' && !!s.invitation;
   viewer.classList.toggle('defi',defi);
-  if (id==='about') showAbout();
+  if (defi) el('bar-title').innerHTML = `<b>${s.label} · Poster ${s.paperId}</b><span>${t(s.shortTitle)}</span>`;
   else {
-    if (defi) el('bar-title').innerHTML = `<b>${s.label} · Poster ${s.paperId}</b><span>${t(s.shortTitle)}</span>`;
-    else {
-      const dateLabel = s.id==='siec' ? tr('Chung kết','Final') : s.id==='surf' ? tr('Trao giải','Awards ceremony') : '';
-      el('bar-title').textContent = [t(s.label),dateLabel,s.date].filter(Boolean).join('  /  ');
-    }
-    const summary = `${s.authors?'<p class="credits">'+s.authors+'</p>':''}<p>${t(s.desc)}</p>`;
-    let body;
-    if (s.type === 'awards') body = awardBody(s);
-    if (s.type === 'news') body = pressBody(s);
-    if (s.type === 'video') body = videoBody(s);
-    if (s.type === 'papers') body = defi ? defiBody(s,summary) : aiconBody(s);
-    const detail = `<h2 id="detail-title"${s.type==='papers'?' lang="en"':''}>${t(s.title)}</h2>${s.type==='news'?pressLinks(s):''}${defi?'':summary}${body}`;
-    el('content').innerHTML = s.type==='papers' ? `<div id="paper-detail">${detail}</div>` : detail;
+    const dateLabel = s.id==='siec' ? tr('Chung kết','Final') : s.id==='surf' ? tr('Trao giải','Awards ceremony') : '';
+    el('bar-title').textContent = [t(s.label),dateLabel,s.date].filter(Boolean).join('  /  ');
   }
+  const summary = `${s.authors?'<p class="credits">'+s.authors+'</p>':''}<p>${t(s.desc)}</p>`;
+  let body;
+  if (s.type === 'awards') body = awardBody(s);
+  if (s.type === 'news') body = pressBody(s);
+  if (s.type === 'video') body = videoBody(s);
+  if (s.type === 'papers') body = defi ? defiBody(s,summary) : aiconBody(s);
+  const pitchVideo = id==='apisi' && stories.find(item=>item.id==='pitching-apisi');
+  const pitch = pitchVideo ? videoPlayer(pitchVideo)+videoChapters(pitchVideo) : '';
+  const detail = `<h2 id="detail-title"${s.type==='papers'?' lang="en"':''}>${t(s.title)}</h2>${pitch}${s.type==='news'?pressLinks(s):''}${defi?'':summary}${body}`;
+  el('content').innerHTML = s.type==='papers' ? `<div id="paper-detail">${detail}</div>` : detail;
   viewer.classList.toggle('film',s?.type==='video');
   if (!viewer.open) viewer.showModal();
   viewer.scrollTop=0;
@@ -456,7 +506,15 @@ function selectDocument(btn) {
   motion.enterPanel(panel,direction);
 }
 function route() {
-  const [key, number] = (location.hash.slice(1) || 'all').split('/');
+  const [path, number] = currentRoute().split('/');
+  if (location.protocol!=='file:') {
+    const target = path==='awards' || (path==='gallery' && number)
+      ? rdPath + location.search + (number ? '#demo/'+number : ['#demo','#startup-awards'].includes(location.hash) ? location.hash : '')
+      : siteRoot.pathname + location.search + location.hash;
+    if (location.pathname+location.search+location.hash!==target) history.replaceState(history.state,'',target);
+  }
+  // Keep previously shared screenshot URLs working.
+  const key = path==='gallery' && number ? 'awards' : path;
   if (isDetail(key)) {
     showDetail(key);
     return;
@@ -465,7 +523,7 @@ function route() {
   if (viewer.open) dismissViewer();
   // Keep the original list mounted while previewing a related product screen.
   // Opening the same URL in another tab still loads the full gallery.
-  if (key==='gallery' && history.state?.paperFilter===filter && screens[number-1]) {
+  if (key==='awards' && history.state?.paperFilter===filter && screens[number-1]) {
     album = screens;
     openGalleryPhoto(number-1);
     return;
@@ -479,11 +537,14 @@ function route() {
     }
     else renderList(true);
   }
+  if (key==='awards' && ['#demo','#startup-awards'].includes(location.hash)) {
+    requestAnimationFrame(() => el(location.hash==='#demo' ? 'product-demos' : 'startup-awards')?.scrollIntoView({block:'start'}));
+  }
   if (key==='story' && !returning) {
     const saved=history.state?.storyChapter;
     storyView.jump(saved?.slug || number, false, saved?.offset);
   }
-  if (viewFor(key)==='gallery' && /^\d+$/.test(number) && number>=1 && number<=album.length) {
+  if (viewFor(key)==='awards' && /^\d+$/.test(number) && number>=1 && number<=album.length) {
     openGalleryPhoto(Number(number)-1);
   }
 }
@@ -532,14 +593,18 @@ document.addEventListener('click', event => {
     return;
   }
   toggleMenu(false);
-  const a = event.target.closest('a[href^="#"]');
+  const a = event.target.closest('a[href^="#"],a[href="rd"],a[href^="rd#"]');
   if (a && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-    const key = a.hash.slice(1);
+    const key = a.getAttribute('href')==='rd' ? 'awards' : a.hash.slice(1);
     if (filter==='story' && !viewer.open && key!=='top' && a.id!=='skip') storyView.remember();
     if (isDetail(key)) {
       event.preventDefault();
       if (viewer.open) history.replaceState(history.state,'',a.hash);
       else history.pushState({overlay:true},'',a.hash);
+      route();
+    } else if (key==='demo' || key==='startup-awards') {
+      event.preventDefault();
+      history.pushState(null,'',rdPath+a.hash);
       route();
     } else if (a.classList.contains('related-demo')) {
       event.preventDefault();
@@ -551,8 +616,9 @@ document.addEventListener('click', event => {
       storyView.jump(key.split('/')[1], true);
     } else if (viewFor(key)) {
       event.preventDefault();
-      if (viewer.open) history.replaceState(null,'',a.hash);
-      else if (location.hash!==a.hash) history.pushState(null,'',a.hash);
+      const target = key==='awards' && location.protocol!=='file:' ? rdPath+location.search : '#'+key;
+      if (viewer.open) history.replaceState(null,'',target);
+      else if (new URL(target,location.href).href!==location.href) history.pushState(null,'',target);
       route();
       window.scrollTo(0,0);
     } else if (key==='top' || a.id==='skip') {
@@ -565,21 +631,32 @@ document.addEventListener('click', event => {
   const btn = event.target.closest('button');
   if (!btn) return;
   if (btn.hasAttribute('data-doc')) selectDocument(btn);
-  if (btn.dataset.lang) {
-    lang=btn.dataset.lang;
-    const url = new URL(location.href);
-    url.searchParams.set('lang',lang);
-    try { history.replaceState(history.state,'',url); } catch { /* File previews may restrict URL changes. */ }
-    render();
-  }
-  if (btn.dataset.filter) {
-    const changeView = viewFor(btn.dataset.filter)!==viewFor(filter);
-    history[changeView ? 'pushState' : 'replaceState'](null,'','#'+btn.dataset.filter);
-    route();
-    if (changeView) window.scrollTo(0,0);
-  }
   if (btn.dataset.time) {
-    const player = viewer.querySelector('video');
+    const player = btn.closest('.home-feature, dialog').querySelector('video');
+    // The local preview server returns entire files even for range requests.
+    if (['127.0.0.1','localhost'].includes(location.hostname) &&
+        (player.src.endsWith('/video.mp4') || player.src.endsWith('/apisi.mp4')) && (!player.seekable.length || !player.seekable.end(0))) {
+      player.chapterTarget = Number(btn.dataset.time);
+      if (player.loadingChapters) return;
+      player.loadingChapters = true;
+      fetch(player.src).then(response => {
+        if (!response.ok) throw new Error('Video unavailable');
+        return response.blob();
+      }).then(blob => {
+        if (!player.isConnected) return;
+        const url = URL.createObjectURL(blob);
+        player.onloadedmetadata = () => {
+          URL.revokeObjectURL(url);
+          player.onloadedmetadata = null;
+          player.currentTime = player.chapterTarget;
+          if (player.isConnected && !player.closest('[hidden]') &&
+              (!viewer.open || viewer.contains(player))) player.play().catch(()=>player.focus());
+        };
+        player.src = url;
+        player.load();
+      }).catch(()=>{ player.loadingChapters = false; player.focus(); });
+      return;
+    }
     // A fast tap can arrive before mobile browsers know the video's duration.
     player.onloadedmetadata = null;
     const seek = () => {
@@ -594,7 +671,9 @@ document.addEventListener('click', event => {
 viewer.addEventListener('cancel', e=>{e.preventDefault();closeDetail()});
 viewer.addEventListener('click', e=>{if (e.target===viewer) closeDetail()});
 el('close').addEventListener('click', closeDetail);
-window.addEventListener('hashchange',route);
+// Path-only transitions between the landing page and R&D have no hashchange.
+window.addEventListener('popstate',()=>{ if (!location.hash) route(); });
+window.addEventListener('hashchange',()=>{ if (location.hash) route(); });
 render();
 route();
 motion.replayHeading();

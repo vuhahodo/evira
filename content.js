@@ -33,20 +33,24 @@ const press = [
   {"name":"Sinh Viên Việt Nam · Tiền Phong","url":"https://svvn.tienphong.vn/sinh-vien-da-nang-thang-lon-cuoc-thi-y-tuong-sang-tao-va-khoi-nghiep-dong-nam-a-post1859005.tpo","image":"press/p9.jpg"}
 ];
 const udn = 'https://www.udn.vn/tin-tuc/tin-tuc-su-kien/chi-tiet/';
+const vku = ['Trường Đại học Công nghệ Thông tin và Truyền thông Việt – Hàn', 'Vietnam–Korea University of Information and Communication Technology'];
+const due = ['Trường Đại học Kinh tế, Đại học Đà Nẵng', 'University of Economics, The University of Danang'];
 const teamMembers = [
-  ['Trương Công Hoàng Thành', ['Trưởng nhóm','Team lead'], 'VKU', 'Thanh.jpg'],
-  ['Nguyễn Thị Hồng Phúc', ['Phân tích nghiệp vụ','Business analyst'], ['Trường Đại học Kinh tế','University of Economics'], 'Phuc.jpg'],
-  ['Huỳnh Thị Phước', ['Phân tích nghiệp vụ','Business analyst'], 'VKU', 'phuoc'],
-  ['Trương Huỳnh Mỹ Tâm', ['Phân tích nghiệp vụ','Business analyst'], 'VKU', 'tam'],
-  ['Nguyễn Bảo Gia Hân', ['Phân tích nghiệp vụ','Business analyst'], 'VKU', 'Han.jpg'],
-  ['Hồ Đình Tuấn Kiệt', ['Lập trình viên Fullstack','Fullstack Dev'], 'VKU', 'kiet'],
-  ['Lê Thị Ngọc Bích', ['Lập trình viên Fullstack','Fullstack Dev'], 'VKU', 'Bich.png'],
-  ['Đỗ Phúc Vũ Hà', ['Phát triển AI','AI developer'], 'VKU', 'Ha.jpg'],
-  ['Võ Lê Quang Minh', ['Phát triển AI','AI developer'], 'VKU', 'Minh.jpg']
+  ['Trương Công Hoàng Thành', ['Trưởng nhóm','Team lead'], vku, 'Thanh.jpg', 'thanhtch.22git@vku.udn.vn'],
+  ['Nguyễn Thị Hồng Phúc', ['Phân tích nghiệp vụ','Business analyst'], due, 'Phuc.jpg', '241121325127@due.udn.vn'],
+  ['Huỳnh Thị Phước', ['Phân tích nghiệp vụ','Business analyst'], vku, 'phuoc', 'phuocht.22git@vku.udn.vn'],
+  ['Trương Huỳnh Mỹ Tâm', ['Phân tích nghiệp vụ','Business analyst'], vku, 'tam', 'tamthm.22git@vku.udn.vn'],
+  ['Nguyễn Bảo Gia Hân', ['Phân tích nghiệp vụ','Business analyst'], vku, 'Han.jpg', 'hannbg.22im@vku.udn.vn'],
+  ['Hồ Đình Tuấn Kiệt', ['Lập trình viên Fullstack','Fullstack Dev'], vku, 'kiet', 'kietdht.22ite@vku.udn.vn'],
+  ['Lê Thị Ngọc Bích', ['Lập trình viên Fullstack','Fullstack Dev'], vku, 'Bich.png'],
+  ['Đỗ Phúc Vũ Hà', ['Phát triển AI','AI developer'], vku, 'Ha.jpg', 'hadpv.23ai@vku.udn.vn'],
+  ['Võ Lê Quang Minh', ['Phát triển AI','AI developer'], vku, 'Minh.jpg', 'minhvlq.26itb@vku.udn.vn']
 ];
 const advisors = [
-  ['Lê Phước Cửu Long','Long.png'],
-  ['Lê Thị Thu Nga','Nga.png']
+  ['Lê Phước Cửu Long','Long.png','lpclong@vku.udn.vn',
+    ['Khoa Kinh tế số và Thương mại điện tử','Faculty of Digital Economy and E-Commerce']],
+  ['Lê Thị Thu Nga','Nga.png','lttnga@vku.udn.vn',
+    ['Khoa Khoa học máy tính','Faculty of Computer Science']]
 ];
 const pisiStudents = 'Trương Công Hoàng Thành, Hồ Đình Tuấn Kiệt, Huỳnh Thị Phước, Trương Huỳnh Mỹ Tâm, Nguyễn Bảo Gia Hân';
 const stories = [
@@ -91,8 +95,8 @@ const stories = [
     certificate:['Giấy chứng nhận ký ngày 18/08/2026 theo Quyết định 184/QĐ-BTC','Certificate signed on 18 August 2026 under Decision 184/QĐ-BTC'],
     title:['Giải Khuyến khích SURF 2026', 'Consolation Prize at SURF 2026'],
     prize:['Giải Khuyến khích','Consolation Prize'],
-    event:['Top 10 bảng Sinh viên tại Cuộc thi Khởi nghiệp đổi mới sáng tạo thành phố Đà Nẵng','Top 10 in the student category at the Da Nang Innovation Startup Competition'],
-    desc:['EVIRA lọt vào Top 10 bảng Sinh viên và giành giải Khuyến khích tại chung kết Cuộc thi Khởi nghiệp đổi mới sáng tạo thành phố Đà Nẵng.', 'EVIRA reached the top 10 in the student category and received a consolation prize at the Da Nang Innovation Startup Competition.'],
+    event:['Top 4 bảng Sinh viên tại Cuộc thi Khởi nghiệp đổi mới sáng tạo thành phố Đà Nẵng','Top 4 in the student category at the Da Nang Innovation Startup Competition'],
+    desc:['EVIRA lọt vào Top 4 bảng Sinh viên và giành giải Khuyến khích tại chung kết Cuộc thi Khởi nghiệp đổi mới sáng tạo thành phố Đà Nẵng.', 'EVIRA reached the top 4 in the student category and received a consolation prize at the Da Nang Innovation Startup Competition.'],
     image:'press/surf-evira.jpg', proof:'SURF.jpeg', clipping:'press/surf.jpg',
     photoCaption:['Đại diện EVIRA tại lễ trao giải SURF ngày 19/08/2026 · Ảnh Đoàn Đại học Đà Nẵng','EVIRA at the SURF awards ceremony on 19 August 2026 · Photo by the University of Danang Youth Union'],
     source:['UED','https://ued.udn.vn/2026/08/19/ued-dong-hanh-cung-ngay-hoi-khoi-nghiep-doi-moi-sang-tao-thanh-pho-da-nang-surf-2026/'],
@@ -188,9 +192,14 @@ const stories = [
     desc:['Nhóm EVIRA trình bày cách phân tích video bán hàng, dự đoán Viral Score và xây dựng mô hình doanh thu trước ban giám khảo APISI.', 'The team presents EVIRA’s approach to analyzing sales videos, predicting Viral Score and generating revenue to the APISI judges.'],
     image:'apisi-pitch.jpg', size:[1280,720], file:'apisi.mp4', duration:'11:03',
     chapters:[
+      [10,'00:10',['Mở đầu','Opening act']],
+      [110,'01:50',['Điểm mù dữ liệu','Data blind spots']],
+      [160,'02:40',['Thị trường phân tích video','Video analytics market']],
+      [205,'03:25',['Thu thập dữ liệu','Data collection']],
       [228,'03:48',['Mô hình công nghệ','Technical model']],
       [308,'05:08',['Dự đoán Viral Score','Viral Score prediction']],
-      [436,'07:16',['Mô hình doanh thu','Revenue model']]
+      [436,'07:16',['Mô hình doanh thu','Revenue model']],
+      [510,'08:30',['Chiến lược giá','Pricing strategy']]
     ]
   },
   {
@@ -201,8 +210,13 @@ const stories = [
     url:'https://www.facebook.com/reel/1785558269570805/',
     chapters:[
       [34,'00:34',['EVIRA phân tích video','How EVIRA analyzes video']],
+      [140,'02:20',['AI nhận diện nội dung','How AI identifies video content']],
+      [200,'03:20',['Nhu cầu người dùng','Matching results to user needs']],
       [221,'03:41',['Đối chiếu với video gốc','Checking the original video']],
-      [388,'06:28',['Công nghệ phía sau giao diện','Behind the interface']]
+      [320,'05:20',['Trải nghiệm sử dụng','Improving the user experience']],
+      [388,'06:28',['Công nghệ phía sau giao diện','Behind the interface']],
+      [460,'07:40',['Lựa chọn công nghệ','When to use AI']],
+      [540,'09:00',['Đánh giá ý tưởng','Evaluating a startup idea']]
     ]
   }
 ];
@@ -217,3 +231,12 @@ for (const story of stories) {
     story.program = 'https://defi.vku.udn.vn/program/';
   }
 }
+
+// Topics drawn from the AICON, DEFI, CSoNet, AMI and RAIDS manuscripts.
+const researchAreas = [
+  'Machine Learning',
+  'Explainable AI',
+  'Multimodal Video Analysis',
+  'Social Media Analytics',
+  'Music Analytics'
+];

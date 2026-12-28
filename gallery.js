@@ -22,21 +22,49 @@ const screens = [
   file:'gallery/'+file, category, title:[vi,en], desc:[description,english], illustration
 }));
 let album=[], slide=0, startTouch=null;
-function renderGallery() {
-  album = screens.filter(s => filter === 'gallery' || s.category === filter);
-  el('entries').innerHTML = album.map((s,i)=>`
+function demoCards(category) {
+  album = screens.filter(s => category === 'gallery' || s.category === category);
+  return `<div class="demo-carousel" role="group" aria-label="Product screenshots">
+    <button data-move="-1" aria-label="Previous demo">‹</button>
+    <div class="demo-viewport"><div class="demo-track">${demoWindow()}</div></div>
+    <button data-move="1" aria-label="Next demo">›</button>
+  </div>`;
+}
+function demoWindow() {
+  return album.map((s,i)=>{
+    return `
     <button class="exhibit" data-photo="${i}" aria-haspopup="dialog" style="--order:${i%3}">
-      <span class="preview">${previewImage(s.file, '(max-width:590px) 96vw, (max-width:1060px) 48vw, (min-width:1920px) 549px, 32vw', i===0 ? 'high' : 'defer')}</span>
+      <span class="preview">${previewImage(s.file, '(max-width:590px) 96vw, (max-width:1060px) 48vw, (min-width:1920px) 549px, 32vw', i===0 ? 'high' : 'native')}</span>
       <span class="caption">${t(s.title)} ${zoom}</span>
       ${s.illustration ? `<span class="demo-note">${t(s.desc)}</span>` : ''}
-    </button>`).join('');
-  el('status').textContent = t(galleryLabels[filter])+' · '+album.length+tr(' ảnh',' images');
+    </button>`; }).join('');
+}
+async function moveDemos(track) {
+  if (track.moving || track.children.length < 2) return;
+  track.moving = true;
+  track.classList.add('sliding');
+  while (track.pendingSteps && track.isConnected) {
+    const step = Math.sign(track.pendingSteps);
+    track.pendingSteps -= step;
+    if (step < 0) track.prepend(track.lastElementChild);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const distance = track.children[1].offsetLeft - track.children[0].offsetLeft;
+      const frames = [{transform:'translateX(0)'},{transform:`translateX(-${distance}px)`}];
+      const motion = track.animate(step > 0 ? frames : frames.reverse(), {
+        duration: track.pendingSteps ? 200 : 420, easing:'cubic-bezier(.22,.75,.25,1)'
+      });
+      await motion.finished.catch(()=>{});
+    }
+    if (step > 0) track.append(track.firstElementChild);
+  }
+  track.classList.remove('sliding');
+  track.moving = false;
 }
 function showSlide(index, first = false) {
   const direction = index>slide ? 1 : -1;
   slide = (index+album.length)%album.length;
   const shot = album[slide];
-  const group = history.state?.paperFilter ? 'gallery' : filter;
+  const group = history.state?.paperFilter || filter==='awards' ? 'demo' : filter;
   if (!first) history.replaceState(history.state,'','#'+group+'/'+(slide+1));
   el('bar-title').textContent = demoTitle+'   /   '+(slide+1)+' '+tr('trên','of')+' '+album.length;
   el('detail-title').textContent = t(shot.title);
@@ -92,6 +120,11 @@ window.addEventListener('popstate', event=>{
 document.addEventListener('click',event=>{
   const item=event.target.closest('button');
   if (!item) return;
+  if (item.dataset.move) {
+    const track = item.closest('.demo-carousel').querySelector('.demo-track');
+    track.pendingSteps = (track.pendingSteps || 0) + Number(item.dataset.move);
+    moveDemos(track);
+  }
   if (item.hasAttribute('data-photo')) {
     history.pushState({overlay:true},'','#'+filter+'/'+(Number(item.dataset.photo)+1));
     route();
